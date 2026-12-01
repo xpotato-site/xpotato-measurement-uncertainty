@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light dark">
+  <title>繰り返し測定の不確かさ</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="intro">
+      <h1>繰り返し測定の不確かさ</h1>
+      <p>同じ量を同じ条件で独立に測ったとき、平均値にどれだけの不確かさがあるかを求めます。</p>
+    </header>
+    <div class="layout">
+      <section class="panel" id="controls" aria-labelledby="input-heading">
+        <h2 id="input-heading">測定データ</h2>
+        <label for="readings">繰り返しの測定値</label>
+        <p class="hint" id="reading-help">単位をそろえた2〜200個の数値を、改行・空白・コンマで区切ってください。</p>
+        <textarea id="readings" rows="4" spellcheck="false" autocomplete="off" aria-describedby="reading-help" aria-errormessage="status">9.98, 10.00, 10.02</textarea>
+        <label for="unit">単位 <span class="optional">任意</span></label>
+        <input id="unit" type="text" value="mm" autocomplete="off">
+        <fieldset>
+          <legend>分解能のタイプB評価 <span class="optional">任意</span></legend>
+          <label class="check" for="type-b"><input id="type-b" type="checkbox"><span>繰り返しのばらつきに含まれず、タイプA成分と独立な分解能成分を加える</span></label>
+          <label for="resolution">表示の最小刻み d</label>
+          <input id="resolution" type="text" inputmode="decimal" value="0.01" autocomplete="off" aria-describedby="resolution-help" aria-errormessage="status" disabled>
+          <p class="hint" id="resolution-help">d は測定値と同じ単位で表した区間の全幅です。±d/2 の一様分布を仮定し、平均値に共通の成分として一度だけ加えます。</p>
+        </fieldset>
+        <label for="coverage-factor">包含係数 k</label>
+        <input id="coverage-factor" type="text" inputmode="decimal" value="2" autocomplete="off" aria-describedby="factor-help" aria-errormessage="status">
+        <p class="hint" id="factor-help">0.1〜10。k = 2 でも、95%の包含確率は保証されません。</p>
+        <p id="status" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <noscript><p>計算には JavaScript を有効にしてください。</p></noscript>
+      </section>
+      <section class="panel output" id="results" aria-labelledby="result-heading" hidden>
+        <h2 id="result-heading">測定結果</h2>
+        <div class="estimate">
+          <p>平均値 x̄ ± 拡張不確かさ U</p>
+          <p id="estimate-line"></p>
+          <p id="model-label"></p>
+        </div>
+        <p id="rounding" class="hint"></p>
+        <p id="equal-note" class="notice" hidden></p>
+        <h3>計算値</h3>
+        <p id="raw-caption" class="hint"></p>
+        <dl id="statistics"></dl>
+        <figure>
+          <h3>測定順の散布図</h3>
+          <svg id="scatter" viewBox="0 0 320 142" role="img" aria-labelledby="plot-title plot-desc">
+            <title id="plot-title">各回の測定値と平均値</title>
+            <desc id="plot-desc"></desc>
+            <path class="axes" d="M18 8 V116 H302" fill="none"/>
+            <line id="mean-line" x1="18" x2="302" y1="62" y2="62"/>
+            <g id="points"></g>
+            <text x="18" y="134" text-anchor="middle">1</text>
+            <text x="160" y="134" text-anchor="middle">測定順（回）</text>
+            <text id="last-index" x="302" y="134" text-anchor="middle"></text>
+          </svg>
+          <figcaption id="plot-caption"></figcaption>
+        </figure>
+        <h3><label for="report">実験ノート用の報告文</label></h3>
+        <textarea id="report" rows="6" readonly spellcheck="false"></textarea>
+        <div class="copy-row"><button id="copy" type="button">報告文をコピー</button><span id="copy-status" role="status"></span></div>
+      </section>
+    </div>
+    <footer>この計算は実験学習用です。器差などの偏りとその補正、成分間の相関、ほかの不確かさ要因は評価していません。医療・規制上の認証には使用できません。</footer>
+  </main>
+</body>
+</html>
